@@ -47,6 +47,7 @@ Equipo: **Ignacio Hidalgo, Sergio Rebolledo, Catalina Caris y Avelyn García**.
 13. [Preguntas frecuentes](#-preguntas-frecuentes)
 14. [Glosario](#-glosario)
 15. [Documentación](#-documentación)
+16. [Herramientas complementarias](#-herramientas-complementarias)
 
 ---
 
@@ -498,3 +499,81 @@ Glosario completo en la [Guía técnica §12](docs/GUIA_TECNICA.md#12-glosario).
 | [README de la app](Primera%20fase%20práctica/README.md) | Quien instale o publique la app. |
 | [Guía del despliegue](despliegue/oci/README.md) | Quien mantenga el servidor o reentrene el modelo. |
 | [Guía para probadores](Primera%20fase%20práctica/LEEME_PROBADORES.md) | Quien pruebe la app y reporte problemas. |
+
+
+---
+
+## 🛠️ Herramientas complementarias
+
+Como extensión de FairPlay AI, se desarrollaron dos herramientas complementarias que amplían el análisis comparativo de videojuegos desde una perspectiva visual y de código fuente.
+
+Ambas funcionan de manera modular e independiente de la aplicación principal, conservando su identidad visual y evitando sobrecargar los recursos del sistema.
+
+| Herramienta | Qué pregunta responde | Modelo |
+|---|---|---|
+| Comparador visual | ¿Qué elementos visuales comparten dos videojuegos? | RAM++ |
+| Comparador de código | ¿Qué tan similares son sus fragmentos de código fuente? | CodeBERT |
+
+### Comparador visual · RAM++
+
+Utiliza RAM++ (Recognize Anything Plus), un modelo preentrenado de visión computacional desarrollado por investigadores de OPPO Research, basado en la arquitectura Swin Transformer Large.
+
+Mediante el reconocimiento visual de vocabulario abierto y la clasificación multietiqueta, identifica los elementos presentes en las imágenes de dos videojuegos.
+
+- **Qué entra:** imágenes de dos videojuegos.
+- **Qué hace:** identifica elementos visuales mediante etiquetas y compara los resultados.
+- **Qué sale:** características propias de cada videojuego y características compartidas.
+
+### Comparador de código · CodeBERT V4
+
+Utiliza CodeBERT, un modelo preentrenado desarrollado por investigadores de Microsoft, basado en RoBERTa, una evolución de BERT.
+
+Se experimentó con tres versiones del modelo para adaptar su capacidad de comparación al lenguaje GDScript, utilizado por el motor Godot.
+
+| Versión | Enfoque |
+|---|---|
+| CodeBERT original | Modelo preentrenado sin modificaciones. |
+| CodeBERT MLM | Ajuste fino parcial mediante predicción de tokens enmascarados. |
+| CodeBERT contrastivo | Ajuste fino mediante aprendizaje contrastivo para mejorar la separación entre fragmentos similares y diferentes. |
+
+El modelo representa los fragmentos de código mediante embeddings y realiza comparaciones utilizando la similitud coseno.
+
+- **Qué entra:** archivos de código fuente de dos videojuegos.
+- **Qué hace:** extrae y compara sus funciones mediante representaciones vectoriales.
+- **Qué sale:** medidas de similitud y un ranking de los fragmentos más parecidos.
+
+### Arquitectura y despliegue
+
+| Pieza | Qué hace |
+|---|---|
+| Google Colab | Ejecuta RAM++ y permite entrenar las variantes de CodeBERT utilizando GPU. |
+| Streamlit | Proporciona la interfaz de las herramientas complementarias. |
+| PyTorch | Ejecuta los modelos y sus operaciones tensoriales. |
+| Transformers | Permite cargar y adaptar CodeBERT. |
+| GitHub | Aloja el código y la documentación de las herramientas. |
+
+Se optó por una implementación modular debido a los requerimientos computacionales de los modelos y las limitaciones de los servicios gratuitos de alojamiento. De esta manera, las herramientas pueden ejecutarse de forma independiente sin afectar el funcionamiento de la aplicación principal.
+
+### Limitaciones
+
+- RAM++ presenta dificultades para reconocer determinados elementos en imágenes de estilo pixel art.
+- CodeBERT se adaptó utilizando un conjunto de datos sintéticos en GDScript, por lo que sus resultados son preliminares.
+- El análisis de código requiere acceso legítimo a los archivos fuente.
+- Las sesiones de Google Colab pueden requerir reinicios debido a las limitaciones del servicio de alojamiento.
+
+> ⚠️ La similitud visual no implica necesariamente similitud de código, y la similitud de código no implica necesariamente similitud visual. Estas herramientas buscan proporcionar información técnica a jugadores, desarrolladores y terceros interesados, sin emitir veredictos de plagio ni abordar aspectos jurídicos.
+
+### 🚀 Pruébalo
+
+| Recurso | Enlace |
+|---|---|
+| Aplicación de herramientas complementarias | [Abrir en Streamlit](https://fairplay-ai-tool.streamlit.app/) |
+| Repositorio de las herramientas | [GitHub](https://github.com/lobotomizedrequiem777-spec/fairplay-ai-tools) |
+| Notebook de RAM++ | [Abrir en Colab](https://colab.research.google.com/drive/1KIhWf5ayAk7Sad_GjuqMEHOcvWLv57EU?usp=sharing) |
+| Notebook de entrenamiento de CodeBERT | [Abrir en Colab](https://colab.research.google.com/drive/142GJJOzhhpbl0vfH7PkA68UUJWOu2z0H?usp=sharing) |
+
+### Referencias
+
+- [RAM++ · Recognize Anything](https://github.com/OPPO-Mente-Lab/recognize-anything)
+- [CodeBERT · Microsoft Research](https://github.com/microsoft/CodeBERT)
+- [CodeBERT · Modelo preentrenado](https://huggingface.co/microsoft/codebert-base)
